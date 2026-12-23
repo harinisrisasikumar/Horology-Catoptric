@@ -11,39 +11,73 @@
     <header id="hud-bar">
       <div class="hud-brand">
         <span class="brand-title">HOROLOGY CATOPTRIC</span>
-        <span class="brand-sub">LEVEL 1 — TUTORIAL</span>
+        <span class="brand-sub" id="level-label">LEVEL 1 — TUTORIAL</span>
       </div>
+
       <div class="hud-objective" id="objective-text">
-        Objective: Align both parabolic reflectors to activate both solar receivers (<span id="receiver-count">0</span>/2)
+        <span id="objective-desc">Align both parabolic reflectors to activate both solar receivers</span>
+        (<span id="receiver-count">0</span>/<span id="receiver-total">2</span>)
       </div>
+
       <div class="hud-status">
-        <div class="hud-pill">
+        <div class="hud-pill" title="Current Gravity Direction">
           <span class="pill-label">GRAVITY</span>
           <span class="pill-value" id="gravity-display">DOWN (6:00)</span>
         </div>
-        <div class="hud-pill">
+        <div class="hud-pill" title="Valid Actions Until 90° Clockwise Gravity Shift">
           <span class="pill-label">ACTIONS</span>
           <span class="pill-value" id="action-display">0 / 5</span>
         </div>
-        <button id="reset-btn" class="hud-btn" type="button" title="Restart Level (R)">Restart</button>
+        <button id="reset-btn" class="hud-btn" type="button" title="Restart Level 1 (R)">Restart</button>
       </div>
     </header>
+
     <main id="canvas-wrap">
       <canvas id="game-canvas" width="1000" height="650"></canvas>
-      <div id="gravity-toast" class="hidden" aria-live="polite">GRAVITY SHIFTED 90° CLOCKWISE</div>
-      <div id="completion-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+
+      <div id="gravity-toast" class="hidden" aria-live="polite">
+        GRAVITY SHIFTED 90° CLOCKWISE
+      </div>
+
+      <div id="completion-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
         <div class="overlay-card">
-          <div class="overlay-emblem">☀</div>
+          <div class="overlay-emblem" id="complete-emblem">☀</div>
           <h1 id="complete-title">LEVEL 1 COMPLETE</h1>
-          <p class="overlay-desc">Both solar receivers are synchronized and energized by the sunbeam.</p>
+          <p class="overlay-desc" id="complete-desc">
+            Both solar receivers are synchronized and energized by the sunbeam.
+          </p>
           <div class="overlay-stats">
-            <div class="stat-box"><span class="stat-label">TOTAL ACTIONS</span><span class="stat-value" id="final-actions">0</span></div>
-            <div class="stat-box"><span class="stat-label">GRAVITY SHIFTS</span><span class="stat-value" id="final-shifts">0</span></div>
+            <div class="stat-box">
+              <span class="stat-label">TOTAL ACTIONS</span>
+              <span class="stat-value" id="final-actions">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">GRAVITY SHIFTS</span>
+              <span class="stat-value" id="final-shifts">0</span>
+            </div>
           </div>
-          <button id="replay-btn" class="primary-btn" type="button">Play Level 1 Again</button>
+          <div class="overlay-actions">
+            <button id="next-level-btn" class="primary-btn" type="button">Next Level: Level 2</button>
+            <button id="replay-btn" class="secondary-btn" type="button">Replay Level</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="lose-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+        <div class="overlay-card overlay-card-danger">
+          <div class="overlay-emblem danger-emblem">⚙</div>
+          <h1 id="lose-title">MECHANISM JAMMED</h1>
+          <p class="overlay-desc">
+            Struck by a slipping mainspring coil! Reset the escapement and try again.
+          </p>
+          <div class="overlay-actions">
+            <button id="retry-level-btn" class="primary-btn" type="button">Retry Level (R)</button>
+            <button id="restart-game-btn" class="secondary-btn" type="button">Restart Level 1</button>
+          </div>
         </div>
       </div>
     </main>
+
     <footer id="controls-bar">
       <span><strong>Move:</strong> A / D or Arrow Keys (W / S when horizontal)</span>
       <span><strong>Jump:</strong> Space (or Up/Away from floor)</span>
@@ -51,6 +85,7 @@
       <span><strong>Reset:</strong> R</span>
     </footer>
   </div>
+
   <script type="module" src="js/game.js"></script>
 </body>
 </html>
