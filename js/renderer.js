@@ -30,6 +30,16 @@ export function renderGame(ctx, state) {
     drawReceiver(ctx, rec, state.time);
   }
 
+  // 7. Sunbeam segments
+  drawSunbeam(ctx, state.beamSegments, state.time);
+
+
+  // 9. Player character (oriented to current gravity)
+  drawPlayer(ctx, state.player, state.gravityIndex);
+
+  // 10. On-canvas pocketwatch gravity compass
+  drawGravityCompass(ctx, state.gravityIndex, state.actionsInCycle, state.actionsPerShift);
+
   ctx.restore();
 }
 
@@ -355,6 +365,164 @@ function drawReceiver(ctx, rec, time) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, 0, 1);
+
+  ctx.restore();
+}
+
+function drawSunbeam(ctx, segments, time) {
+  if (!segments || segments.length === 0) return;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const flicker = 1 + 0.08 * Math.sin(time * 9);
+
+  // Outer warm bloom
+  ctx.strokeStyle = 'rgba(255, 195, 65, 0.25)';
+  ctx.lineWidth = 14 * flicker;
+  ctx.beginPath();
+  for (const seg of segments) {
+    ctx.moveTo(seg.x1, seg.y1);
+    ctx.lineTo(seg.x2, seg.y2);
+  }
+  ctx.stroke();
+
+  // Mid golden beam
+  ctx.strokeStyle = 'rgba(255, 220, 110, 0.72)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  for (const seg of segments) {
+    ctx.moveTo(seg.x1, seg.y1);
+    ctx.lineTo(seg.x2, seg.y2);
+  }
+  ctx.stroke();
+
+  // Crisp hot core
+  ctx.strokeStyle = '#fff9de';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  for (const seg of segments) {
+    ctx.moveTo(seg.x1, seg.y1);
+    ctx.lineTo(seg.x2, seg.y2);
+  }
+  ctx.stroke();
+
+  // Impact flares at segment endpoints
+  for (const seg of segments) {
+    const flare = ctx.createRadialGradient(seg.x2, seg.y2, 1, seg.x2, seg.y2, 12);
+    flare.addColorStop(0, 'rgba(255, 250, 210, 0.95)');
+    flare.addColorStop(1, 'rgba(255, 195, 65, 0)');
+    ctx.fillStyle = flare;
+    ctx.beginPath();
+    ctx.arc(seg.x2, seg.y2, 12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawPlayer(ctx, player, gravityIndex) {
+  const cx = player.x + player.w / 2;
+  const cy = player.y + player.h / 2;
+
+  // Rotate sprite so feet always point in gravity direction
+  // gravityIndex: 0=Down(0), 1=Left(+90deg), 2=Up(180deg), 3=Right(-90deg)
+  const rot = gravityIndex * (Math.PI / 2);
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(rot);
+
+  const w = player.w;
+  const h = player.h;
+
+  // Body (brass clockwork coat)
+  ctx.fillStyle = '#c99746';
+  ctx.strokeStyle = '#ffe29c';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, -h / 2 + 6, w, h - 6, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Head / hood
+  ctx.fillStyle = '#583f1d';
+  ctx.beginPath();
+  ctx.arc(0, -h / 2 + 8, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Glowing golden visor facing movement direction
+  const eyeX = player.facing >= 0 ? 4 : -4;
+  ctx.fillStyle = '#ffe894';
+  ctx.beginPath();
+  ctx.arc(eyeX, -h / 2 + 8, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Little wind-up key on back
+  const keyX = player.facing >= 0 ? -w / 2 - 4 : w / 2 + 4;
+  ctx.strokeStyle = '#e5be73';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, 2);
+  ctx.lineTo(keyX, 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(keyX, 2, 3, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawGravityCompass(ctx, gravityIndex, actionsInCycle, actionsPerShift) {
+  const cx = CANVAS_WIDTH - 68;
+  const cy = 68;
+  const r = 34;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  // Dial background
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(18, 13, 8, 0.82)';
+  ctx.fill();
+  ctx.strokeStyle = '#b3843c';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 5-pip action arc around the compass
+  for (let i = 0; i < actionsPerShift; i++) {
+    const a0 = -Math.PI / 2 + (i * Math.PI * 2) / actionsPerShift + 0.08;
+    const a1 = -Math.PI / 2 + ((i + 1) * Math.PI * 2) / actionsPerShift - 0.08;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5, a0, a1);
+    ctx.strokeStyle = i < actionsInCycle ? '#ffd875' : 'rgba(229, 190, 115, 0.2)';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+  }
+
+  // Gravity hand pointing in current gravity direction
+  const g = GRAVITY_DIRS[gravityIndex];
+  const handAngle = Math.atan2(g.gy, g.gx);
+  ctx.save();
+  ctx.rotate(handAngle);
+  ctx.beginPath();
+  ctx.moveTo(-6, 0);
+  ctx.lineTo(r - 8, 0);
+  ctx.lineTo(r - 14, -5);
+  ctx.moveTo(r - 8, 0);
+  ctx.lineTo(r - 14, 5);
+  ctx.strokeStyle = '#ffd875';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#e5be73';
+  ctx.fill();
 
   ctx.restore();
 }
