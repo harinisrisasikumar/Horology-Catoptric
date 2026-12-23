@@ -21,3 +21,30 @@ export const PHYSICS = {
   airAccel: 1650,
   groundFriction: 2200,
 };
+
+export const LEVEL_1 = {
+  playerStart: { x: 260, y: 500, w: 28, h: 36 },
+  platforms: [
+    { x: 0, y: 0, w: 1000, h: 32, isBorder: true },
+    { x: 0, y: 618, w: 1000, h: 32, isBorder: true },
+    { x: 0, y: 32, w: 32, h: 586, isBorder: true },
+    { x: 968, y: 32, w: 32, h: 586, isBorder: true },
+    { x: 80, y: 540, w: 300, h: 24 },
+    { x: 410, y: 360, w: 160, h: 24 },
+    { x: 740, y: 540, w: 180, h: 24 },
+    { x: 220, y: 180, w: 140, h: 22 },
+    { x: 610, y: 240, w: 140, h: 22 },
+    { x: 32, y: 260, w: 24, h: 120 },
+    { x: 944, y: 280, w: 24, h: 120 },
+  ],
+  emitter: { x: 140, y: 62, dirX: 0, dirY: 1, radius: 18 },
+  reflectors: [
+    { id: 'R1', label: 'I', x: 140, y: 480, radius: 28, baseY: 540, angle: -Math.PI / 2 },
+    { id: 'R2', label: 'II', x: 820, y: 480, radius: 28, baseY: 540, angle: Math.PI },
+  ],
+  receivers: [
+    { id: 'REC1', label: 'α', x: 490, y: 480, radius: 20, passthrough: true, activated: false },
+    { id: 'REC2', label: 'Ω', x: 820, y: 160, radius: 24, passthrough: false, activated: false },
+  ],
+  gears: [],
+};
