@@ -197,7 +197,41 @@ export const LEVELS = [
     ],
 
     // Moving slipping mainspring coils
-    obstacles: [],
+    obstacles: [
+      {
+        id: 'COIL1',
+        x1: 360,
+        y1: 272,
+        x2: 610,
+        y2: 272,
+        radius: 20,
+        speed: 1.4,
+        phase: 0,
+        spinSpeed: 4.2,
+      },
+      {
+        id: 'COIL2',
+        x1: 295,
+        y1: 200,
+        x2: 295,
+        y2: 465,
+        radius: 20,
+        speed: 1.25,
+        phase: 1.1,
+        spinSpeed: -3.8,
+      },
+      {
+        id: 'COIL3',
+        x1: 600,
+        y1: 425,
+        x2: 840,
+        y2: 425,
+        radius: 19,
+        speed: 1.55,
+        phase: 2.2,
+        spinSpeed: 4.6,
+      },
+    ],
 
     gears: [
       { x: 220, y: 170, r: 85, teeth: 14, speed: 0.24, color: '#3b2b18' },
