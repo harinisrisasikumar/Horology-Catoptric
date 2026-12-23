@@ -21,6 +21,15 @@ export function renderGame(ctx, state) {
 
   // 5. Emitter & Reflector pedestals
   drawEmitter(ctx, state.emitter, state.time);
+  for (const ref of state.reflectors) {
+    drawReflector(ctx, ref, state.hoveredReflectorId === ref.id, state.nearbyReflectorId === ref.id);
+  }
+
+  // 6. Solar receivers
+  for (const rec of state.receivers) {
+    drawReceiver(ctx, rec, state.time);
+  }
+
   ctx.restore();
 }
 
@@ -204,6 +213,148 @@ function drawEmitter(ctx, emitter, time) {
   ctx.beginPath();
   ctx.arc(0, 0, radius * 0.7, 0, Math.PI * 2);
   ctx.fill();
+
+  ctx.restore();
+}
+
+function drawReflector(ctx, ref, isHovered, isNearby) {
+  const { x, y, radius, angle, baseY, label } = ref;
+
+  // Brass pedestal down to platform
+  if (typeof baseY === 'number') {
+    ctx.save();
+    ctx.strokeStyle = '#8b652e';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, baseY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#b3843c';
+    ctx.fillRect(x - 14, baseY - 6, 28, 6);
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Interaction ring when hovered or player is nearby
+  if (isHovered || isNearby) {
+    ctx.beginPath();
+    ctx.arc(0, 0, radius + 9, 0, Math.PI * 2);
+    ctx.strokeStyle = isHovered ? 'rgba(255, 224, 120, 0.85)' : 'rgba(255, 210, 100, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Rotate to reflector's normal angle
+  ctx.save();
+  ctx.rotate(angle);
+
+  // Parabolic dish backing (faces +X in local space)
+  ctx.beginPath();
+  ctx.moveTo(-8, -radius);
+  ctx.quadraticCurveTo(6, 0, -8, radius);
+  ctx.strokeStyle = '#6c4d21';
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Mirror surface on the front (+X) side of the parabola
+  ctx.beginPath();
+  ctx.moveTo(-6, -radius + 2);
+  ctx.quadraticCurveTo(8, 0, -6, radius - 2);
+  ctx.strokeStyle = '#fff1be';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+
+  // Small normal aim arrow
+  ctx.beginPath();
+  ctx.moveTo(4, 0);
+  ctx.lineTo(18, 0);
+  ctx.lineTo(13, -4);
+  ctx.moveTo(18, 0);
+  ctx.lineTo(13, 4);
+  ctx.strokeStyle = 'rgba(255, 225, 130, 0.75)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Center pivot cap
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#e5be73';
+  ctx.fill();
+  ctx.strokeStyle = '#3c2a12';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Label & hint
+  ctx.fillStyle = '#e5be73';
+  ctx.font = 'bold 11px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, 0, radius + 20);
+
+  if (isHovered || isNearby) {
+    ctx.fillStyle = 'rgba(255, 232, 165, 0.9)';
+    ctx.font = '11px "Segoe UI", sans-serif';
+    ctx.fillText('Click / Q-E', 0, -radius - 14);
+  }
+
+  ctx.restore();
+}
+
+function drawReceiver(ctx, rec, time) {
+  const { x, y, radius, activated, label, passthrough } = rec;
+  ctx.save();
+  ctx.translate(x, y);
+
+  if (activated) {
+    const glowR = radius * (1.7 + 0.15 * Math.sin(time * 5));
+    const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
+    glow.addColorStop(0, 'rgba(255, 244, 185, 0.9)');
+    glow.addColorStop(0.5, 'rgba(255, 198, 70, 0.45)');
+    glow.addColorStop(1, 'rgba(255, 180, 40, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Outer brass bezel
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fillStyle = activated ? '#8c621d' : '#2f2214';
+  ctx.fill();
+  ctx.strokeStyle = activated ? '#ffe38f' : '#9c7538';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Inner crystal / solar core
+  ctx.beginPath();
+  if (passthrough) {
+    // Diamond prism for passthrough receiver
+    const r = radius * 0.62;
+    ctx.moveTo(0, -r);
+    ctx.lineTo(r, 0);
+    ctx.lineTo(0, r);
+    ctx.lineTo(-r, 0);
+    ctx.closePath();
+  } else {
+    ctx.arc(0, 0, radius * 0.58, 0, Math.PI * 2);
+  }
+  ctx.fillStyle = activated ? '#ffe894' : '#4a3620';
+  ctx.fill();
+
+  // Symbol
+  ctx.fillStyle = activated ? '#2b1b08' : '#cbb289';
+  ctx.font = 'bold 12px "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, 0, 1);
 
   ctx.restore();
 }
