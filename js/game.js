@@ -499,7 +499,7 @@ canvas.addEventListener('mousedown', (e) => {
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-resetBtn.addEventListener('click', resetCurrentLevel);
+// reset wired
 replayBtn.addEventListener('click', resetCurrentLevel);
 retryLevelBtn.addEventListener('click', resetCurrentLevel);
 restartGameBtn.addEventListener('click', () => loadLevel(0));
@@ -521,6 +521,7 @@ function loop(now) {
     state.time += dt;
   }
   updatePlayer(dt);
+  updateObstacles(dt);
   updateNearbyReflector();
   renderGame(ctx, state);
 
