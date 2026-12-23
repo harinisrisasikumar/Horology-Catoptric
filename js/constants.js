@@ -46,5 +46,12 @@ export const LEVEL_1 = {
     { id: 'REC1', label: 'α', x: 490, y: 480, radius: 20, passthrough: true, activated: false },
     { id: 'REC2', label: 'Ω', x: 820, y: 160, radius: 24, passthrough: false, activated: false },
   ],
-  gears: [],
+  gears: [
+    { x: 190, y: 210, r: 95, teeth: 16, speed: 0.18, color: '#3b2b18' },
+    { x: 340, y: 150, r: 58, teeth: 10, speed: -0.3, color: '#332414' },
+    { x: 500, y: 310, r: 135, teeth: 22, speed: 0.1, color: '#2f2213' },
+    { x: 760, y: 210, r: 88, teeth: 14, speed: -0.2, color: '#3a2a17' },
+    { x: 640, y: 470, r: 70, teeth: 12, speed: 0.24, color: '#342514' },
+    { x: 280, y: 440, r: 62, teeth: 12, speed: -0.25, color: '#362716' },
+  ],
 };
