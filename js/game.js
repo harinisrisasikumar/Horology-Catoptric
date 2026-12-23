@@ -499,7 +499,7 @@ canvas.addEventListener('mousedown', (e) => {
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
-// reset wired
+resetBtn.addEventListener('click', resetCurrentLevel);
 replayBtn.addEventListener('click', resetCurrentLevel);
 retryLevelBtn.addEventListener('click', resetCurrentLevel);
 restartGameBtn.addEventListener('click', () => loadLevel(0));
