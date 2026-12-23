@@ -1,4 +1,6 @@
-import { GRAVITY_DIRS, ACTIONS_PER_SHIFT, LEVEL_1 } from './constants.js';
+import { GRAVITY_DIRS, ACTIONS_PER_SHIFT, PHYSICS, LEVEL_1 } from './constants.js';
+import { aabbOverlap } from './math.js';
+const keys = new Set();
 import { renderGame } from './renderer.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -33,9 +35,31 @@ function loop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
   state.time += dt;
+  updatePlayer(dt);
   renderGame(ctx, state);
   requestAnimationFrame(loop);
 }
 
 syncHUD();
 requestAnimationFrame(loop);
+
+function updatePlayer(dt) {
+  const p = state.player;
+  const g = GRAVITY_DIRS[state.gravityIndex];
+  if (g.gy !== 0) {
+    let moveX = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    p.vx = moveX * PHYSICS.moveSpeed;
+    p.vy += g.gy * PHYSICS.gravity * dt;
+  } else {
+    let moveY = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
+    p.vy = moveY * PHYSICS.moveSpeed;
+    p.vx += g.gx * PHYSICS.gravity * dt;
+  }
+  p.grounded = false;
+  p.x += p.vx * dt;
+  for (const plat of state.platforms) if (aabbOverlap(p, plat)) { p.x -= p.vx * dt; p.vx = 0; }
+  p.y += p.vy * dt;
+  for (const plat of state.platforms) if (aabbOverlap(p, plat)) { p.y -= p.vy * dt; p.vy = 0; p.grounded = true; }
+}
+window.addEventListener('keydown', (e) => keys.add(e.code));
+window.addEventListener('keyup', (e) => keys.delete(e.code));
