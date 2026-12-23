@@ -33,6 +33,10 @@ export function renderGame(ctx, state) {
   // 7. Sunbeam segments
   drawSunbeam(ctx, state.beamSegments, state.time);
 
+  // 8. Moving slipping mainspring coil obstacles
+  for (const obs of state.obstacles) {
+    drawMainspringCoil(ctx, obs, state.time);
+  }
 
   // 9. Player character (oriented to current gravity)
   drawPlayer(ctx, state.player, state.gravityIndex);
@@ -527,3 +531,75 @@ function drawGravityCompass(ctx, gravityIndex, actionsInCycle, actionsPerShift) 
   ctx.restore();
 }
 
+function drawMainspringCoil(ctx, obs, time) {
+  const { x1, y1, x2, y2, x, y, radius, angle } = obs;
+
+  // Draw guide rail track so player can read the oscillation path
+  ctx.save();
+  ctx.strokeStyle = 'rgba(224, 122, 95, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Track anchor pins
+  ctx.fillStyle = '#6f4e25';
+  ctx.beginPath();
+  ctx.arc(x1, y1, 4, 0, Math.PI * 2);
+  ctx.arc(x2, y2, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Draw spinning mainspring coil
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Danger aura
+  const pulse = 0.85 + 0.15 * Math.sin(time * 8);
+  const aura = ctx.createRadialGradient(0, 0, radius * 0.4, 0, 0, radius * 1.45);
+  aura.addColorStop(0, `rgba(255, 110, 70, ${0.45 * pulse})`);
+  aura.addColorStop(1, 'rgba(255, 70, 40, 0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 1.45, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.rotate(angle);
+
+  // Outer serrated brass-steel ring
+  ctx.fillStyle = '#332019';
+  ctx.strokeStyle = '#ff8c6b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Tightly wound spiral spring inside
+  ctx.beginPath();
+  const turns = 3.2;
+  const steps = 42;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const a = t * turns * Math.PI * 2;
+    const r = t * (radius - 3);
+    const px = Math.cos(a) * r;
+    const py = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = '#ffd1a6';
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Center arbor
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#ff8c6b';
+  ctx.fill();
+
+  ctx.restore();
+}
