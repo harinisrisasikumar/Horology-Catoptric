@@ -25,12 +25,19 @@
           <span class="pill-label">ACTIONS</span>
           <span class="pill-value" id="action-display">0 / 5</span>
         </div>
-        <button id="reset-btn" class="hud-btn" type="button">Restart</button>
+        <button id="reset-btn" class="hud-btn" type="button" title="Restart Level (R)">Restart</button>
       </div>
     </header>
     <main id="canvas-wrap">
       <canvas id="game-canvas" width="1000" height="650"></canvas>
+      <div id="gravity-toast" class="hidden" aria-live="polite">GRAVITY SHIFTED 90° CLOCKWISE</div>
     </main>
+    <footer id="controls-bar">
+      <span><strong>Move:</strong> A / D or Arrow Keys (W / S when horizontal)</span>
+      <span><strong>Jump:</strong> Space (or Up/Away from floor)</span>
+      <span><strong>Rotate Reflector:</strong> Click / Right-Click reflector, or Q / E near it</span>
+      <span><strong>Reset:</strong> R</span>
+    </footer>
   </div>
   <script type="module" src="js/game.js"></script>
 </body>
