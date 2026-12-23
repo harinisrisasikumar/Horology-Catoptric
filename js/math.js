@@ -88,3 +88,14 @@ export function aabbOverlap(a, b) {
     a.y + a.h > b.y
   );
 }
+
+/**
+ * Circle-vs-AABB overlap test.
+ */
+export function circleAabbOverlap(cx, cy, r, box) {
+  const closestX = Math.max(box.x, Math.min(cx, box.x + box.w));
+  const closestY = Math.max(box.y, Math.min(cy, box.y + box.h));
+  const dx = cx - closestX;
+  const dy = cy - closestY;
+  return dx * dx + dy * dy < r * r;
+}
