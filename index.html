@@ -8,6 +8,26 @@
 </head>
 <body>
   <div id="game-shell">
+    <header id="hud-bar">
+      <div class="hud-brand">
+        <span class="brand-title">HOROLOGY CATOPTRIC</span>
+        <span class="brand-sub">LEVEL 1 — TUTORIAL</span>
+      </div>
+      <div class="hud-objective" id="objective-text">
+        Objective: Align both parabolic reflectors to activate both solar receivers (<span id="receiver-count">0</span>/2)
+      </div>
+      <div class="hud-status">
+        <div class="hud-pill">
+          <span class="pill-label">GRAVITY</span>
+          <span class="pill-value" id="gravity-display">DOWN (6:00)</span>
+        </div>
+        <div class="hud-pill">
+          <span class="pill-label">ACTIONS</span>
+          <span class="pill-value" id="action-display">0 / 5</span>
+        </div>
+        <button id="reset-btn" class="hud-btn" type="button">Restart</button>
+      </div>
+    </header>
     <main id="canvas-wrap">
       <canvas id="game-canvas" width="1000" height="650"></canvas>
     </main>
