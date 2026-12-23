@@ -63,3 +63,5 @@ function updatePlayer(dt) {
 }
 window.addEventListener('keydown', (e) => keys.add(e.code));
 window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+// Reflector rotation & raytracing helpers wired in Phase 1
