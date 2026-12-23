@@ -86,3 +86,20 @@ body {
   font-size: 0.78rem; color: var(--text-muted); padding: 2px 8px;
 }
 #controls-bar strong { color: var(--brass-light); }
+
+.overlay {
+  position: absolute; inset: 0; background: rgba(12, 9, 6, 0.78);
+  backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+  padding: 20px; z-index: 10;
+}
+.hidden { display: none !important; }
+.overlay-card {
+  background: linear-gradient(180deg, #2b2015 0%, #17110b 100%);
+  border: 2px solid var(--brass-light); border-radius: 14px; padding: 28px 34px;
+  max-width: 440px; width: 100%; text-align: center;
+}
+.primary-btn {
+  background: linear-gradient(180deg, #e0b35e 0%, #a5772e 100%);
+  color: #1a1209; border: 1px solid #ffe4a3; border-radius: 8px;
+  padding: 11px 22px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+}
